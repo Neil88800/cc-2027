@@ -491,6 +491,125 @@
 
     /* Info Cards */
     .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+
+    /* Merchant Quick Search */
+    .merchant-hero {
+      background: var(--surface);
+      border: 1.5px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .merchant-search-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .merchant-search-bar input {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .merchant-search-bar input:focus {
+      outline: 2px solid var(--accent);
+      border-color: var(--accent);
+    }
+    .hot-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .hot-tag {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hot-tag:hover, .hot-tag.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .merchant-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+    }
+    .merchant-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .mc-name { font-size: 1.04rem; font-weight: 900; margin: 0; }
+    .mc-cat {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .mc-best {
+      background: var(--gold-bg);
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .mc-best-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 2px;
+    }
+    .mc-best-pay {
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+    .mc-alt {
+      font-size: 0.82rem;
+      color: var(--text);
+      background: var(--surface-2);
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+    .mc-warn {
+      font-size: 0.78rem;
+      color: var(--amber);
+      font-weight: 600;
+    }
+    .mc-foot {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 4px;
+    }
     .info-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -570,15 +689,29 @@
 
     <!-- 主功能分頁 -->
     <div class="tablist" role="tablist" aria-label="主要功能選單">
-      <button type="button" role="tab" id="tab-rec" aria-selected="true" tabindex="0">🎯 消費場景推薦</button>
+      <button type="button" role="tab" id="tab-merchant" aria-selected="true" tabindex="0">🔍 商家秒查</button>
+      <button type="button" role="tab" id="tab-rec" aria-selected="false" tabindex="-1">🎯 消費場景推薦</button>
       <button type="button" role="tab" id="tab-dash" aria-selected="false" tabindex="-1">📊 本月額度＆健檢</button>
       <button type="button" role="tab" id="tab-matrix" aria-selected="false" tabindex="-1">⚡ 八大速查表</button>
       <button type="button" role="tab" id="tab-cards" aria-selected="false" tabindex="-1">💳 22張卡全覽</button>
       <button type="button" role="tab" id="tab-guide" aria-selected="false" tabindex="-1">📱 懶人指南＆雲端同步</button>
     </div>
 
+    <!-- Panel 0: 日常商家秒查（輸入關鍵字即時跳出最佳付款方式） -->
+    <section role="tabpanel" id="panel-merchant" aria-labelledby="tab-merchant">
+      <div class="merchant-hero">
+        <div class="merchant-search-bar">
+          <input type="search" id="merchantSearch" placeholder="🔍 輸入商家或分類：如 麥當勞、KFC、50嵐、CoCo、手搖、7-11、全家、萊爾富、全聯、屈臣氏..." aria-label="搜尋日常商家" autocomplete="off" />
+          <button type="button" class="pill-btn" id="clearMerchantBtn">清除</button>
+        </div>
+        <div class="hot-tags" id="merchantHotTags" aria-label="熱門商家與分類快選"></div>
+        <div id="merchantCount" style="font-size:0.78rem;color:var(--text-muted);"></div>
+      </div>
+      <div class="merchant-grid" id="merchantGrid"></div>
+    </section>
+
     <!-- Panel 1: 場景推薦器（自動扣除已刷額度！） -->
-    <section role="tabpanel" id="panel-rec" aria-labelledby="tab-rec">
+    <section role="tabpanel" id="panel-rec" aria-labelledby="tab-rec" hidden="until-found">
       <div class="scenario-grid" id="scenarioGrid" aria-label="選擇消費場景"></div>
       <div class="rec-header">
         <h2 id="recTitle">推薦結果</h2>
@@ -773,6 +906,7 @@
       amount: 3000,
       bankFilter: 'all',
       search: '',
+      merchantQuery: '',
       txList: loadJSON(STORAGE_KEY_TX, [])
     };
 
@@ -1117,6 +1251,151 @@
       ['🇰🇷 韓國消費', '中信 uniopen 11% (前$6,250，後3%無上限)', '富邦 J 卡 6% / 永豐大戶 4.5~6%', '星展傳說對決／eco 5% (免登錄)', '吉鶴卡限日幣高回饋，韓國勿刷吉鶴']
     ];
 
+    // === 6.5 日常熱門商家即時查詢資料庫（55+ 家常用商店＋分類關鍵字） ===
+    const HOT_MERCHANT_TAGS = [
+      { label: '全部熱門', q: '' },
+      { label: '🍔 速食', q: '速食' },
+      { label: '🧋 手搖杯', q: '手搖' },
+      { label: '🏪 超商', q: '超商' },
+      { label: '🛒 超市量販', q: '超市' },
+      { label: '💄 藥妝生活', q: '藥妝' },
+      { label: '☕ 咖啡餐飲', q: '咖啡' },
+      { label: '麥當勞', q: '麥當勞' },
+      { label: 'KFC', q: 'KFC' },
+      { label: '50嵐', q: '50嵐' },
+      { label: 'CoCo', q: 'CoCo' },
+      { label: '7-11', q: '7-11' },
+      { label: '全家', q: '全家' },
+      { label: '萊爾富', q: '萊爾富' },
+      { label: '全聯', q: '全聯' },
+      { label: '星巴克', q: '星巴克' },
+      { label: '屈臣氏', q: '屈臣氏' },
+      { label: '中油', q: '中油' }
+    ];
+
+    const MERCHANTS = [
+      // === 速食 ===
+      { name: '麥當勞 McDonald\'s', cat: '🍔 速食', kw: '麥當勞 麥麥 老麥 速食 mcdonalds 漢堡 得來速', cardId: 'dbs_aov', sceneId: 'applepay', pay: '實體卡 / Apple Pay ➔ 星展傳說對決卡', rate: '10%', cap: 5555, alt: '🥈 永豐 SPORT（Apple Pay 5%→4%）／ 永豐大戶（3.5~5%）', warn: '傳說對決 43 家精選名單內（月刷 $5,555 頂標，需設星展自扣）！' },
+      { name: '肯德基 KFC', cat: '🍔 速食', kw: '肯德基 kfc 老爺爺 炸雞 蛋塔 速食', cardId: 'dbs_aov', sceneId: 'applepay', pay: '實體卡 / Apple Pay / 線上訂餐 ➔ 星展傳說對決卡', rate: '10%', cap: 5555, alt: '🥈 永豐 SPORT（Apple Pay 5%→4%）／ 玉山 Unicard（3~4.5%）', warn: '傳說對決精選 10%！超過 $5,555 換永豐 SPORT Apple Pay。' },
+      { name: '摩斯漢堡 MOS Burger', cat: '🍔 速食', kw: '摩斯 摩斯漢堡 mos 速食 漢堡', cardId: 'dbs_aov', sceneId: 'applepay', pay: '實體卡 / Apple Pay / MOS App ➔ 星展傳說對決卡', rate: '10%', cap: 5555, alt: '🥈 永豐 SPORT（Apple Pay 5%）／ 玉山 Unicard（3~4.5%）', warn: '2027 上半年摩斯仍在星展傳說對決 10% 名單內！' },
+      { name: '必勝客 Pizza Hut', cat: '🍔 速食', kw: '必勝客 pizza hut 披薩 速食', cardId: 'dbs_aov', sceneId: 'applepay', pay: '實體卡 / Apple Pay / 官網 ➔ 星展傳說對決卡', rate: '10%', cap: 5555, alt: '🥈 永豐 SPORT（Apple Pay 5%）／ 玉山 U Bear（官網 3%）', warn: '傳說對決精選 10%（需星展自扣）。' },
+      { name: '拿坡里披薩・炸雞', cat: '🍔 速食', kw: '拿坡里 披薩 炸雞 速食', cardId: 'dbs_aov', sceneId: 'applepay', pay: '實體卡 / Apple Pay ➔ 星展傳說對決卡', rate: '10%', cap: 5555, alt: '🥈 永豐 SPORT（Apple Pay 5%）／ 玉山 Unicard（LINE Pay 3.5~4.5%）', warn: '傳說對決精選 10%！' },
+      { name: '21Plus / 21風味館', cat: '🍔 速食', kw: '21世紀 21plus 烤雞 速食 統一', cardId: 'uniopen', sceneId: 'uni', pay: 'icash Pay（滿 $199）➔ 中信 uniopen 聯名卡', rate: '最高 11%', cap: 6250, alt: '🥈 永豐 SPORT（Apple Pay 5%）', warn: '屬統一集團！滿 $199 用 icash Pay 享 7%，踩點最高 11%。' },
+      { name: '漢堡王 / 頂呱呱 / 丹丹漢堡', cat: '🍔 速食', kw: '漢堡王 burger king 頂呱呱 丹丹 速食 炸雞', cardId: 'sport', sceneId: 'applepay', pay: 'Apple Pay 感應 ➔ 永豐 SPORT 卡', rate: '5%→4%', cap: 10000, alt: '🥈 只收 LINE Pay 時用：玉山 Unicard（3.5~4.5%）或 永豐大戶（3.5~5%）', warn: '若門市只收 LINE Pay 請直接換玉山 Unicard！' },
+
+      // === 手搖飲 ===
+      { name: '50嵐（五十嵐）', cat: '🧋 手搖杯', kw: '50嵐 五十嵐 手搖 手搖杯 飲料 珍奶 紅茶拿鐵', cardId: 'unicard', sceneId: 'linepay', pay: 'LINE Pay ➔ 玉山 Unicard（任意選/UP選）', rate: '3.5~4.5%', cap: 40000, alt: '🥈 若達大戶 Plus 用 永豐大戶綁 LINE Pay（5%）；若收 Apple Pay 用 永豐 SPORT（5%）', warn: '50嵐多數門市支援 LINE Pay（部分支援悠遊卡，可用永豐大戶悠遊卡自動加值 3~5%）。' },
+      { name: 'CoCo 都可', cat: '🧋 手搖杯', kw: 'coco 都可 手搖 手搖杯 飲料 珍奶 百香雙響炮', cardId: 'unicard', sceneId: 'linepay', pay: 'LINE Pay / 都可訂 ➔ 玉山 Unicard（或大戶 Plus 5%）', rate: '3.5~4.5%', cap: 40000, alt: '🥈 收 Apple Pay 門市用 永豐 SPORT（5%）；玉山 U Bear 綁 LINE Pay（3%）', warn: '線上「都可訂」刷卡也認列網購，可用 U Bear 3% 或 Unicard LINE Pay！' },
+      { name: '可不可熟成紅茶 KEBUKE', cat: '🧋 手搖杯', kw: '可不可 kebuke 熟成紅茶 手搖 手搖杯 飲料', cardId: 'unicard', sceneId: 'linepay', pay: 'LINE Pay ➔ 玉山 Unicard（任意選/UP選）', rate: '3.5~4.5%', cap: 40000, alt: '🥈 永豐大戶綁 LINE Pay（3.5~5%）／ 永豐 SPORT（Apple Pay 5%）', warn: 'LINE Pay 結帳最穩，記得 Unicard 任意選把 LINE Pay 放進 8 家！' },
+      { name: '清心福全', cat: '🧋 手搖杯', kw: '清心 清心福全 優多綠 手搖 手搖杯 飲料', cardId: 'unicard', sceneId: 'linepay', pay: 'LINE Pay ➔ 玉山 Unicard（任意選/UP選）', rate: '3.5~4.5%', cap: 40000, alt: '🥈 永豐大戶綁 LINE Pay（3.5~5%）／ 玉山 U Bear（LINE Pay 3%）', warn: '清心幾乎全門市支援 LINE Pay，勿綁 DAWAY（舊戶僅 2%）。' },
+      { name: '迷客夏 / 麻古茶坊 / 得正', cat: '🧋 手搖杯', kw: '迷客夏 麻古 得正 一沐日 龜記 五桐號 萬波 大苑子 鶴茶樓 茶湯會 再睡5分鐘 手搖 手搖杯 飲料', cardId: 'unicard', sceneId: 'linepay', pay: 'LINE Pay ➔ 玉山 Unicard（3.5~4.5%）或 永豐大戶（3.5~5%）', rate: '3.5~5%', cap: 40000, alt: '🥈 若店家有刷卡機支援感應，直接 Apple Pay 刷 永豐 SPORT（5%）', warn: '通用手搖杯鐵則：收 Apple Pay 刷 SPORT 5%，只收 LINE Pay 刷 Unicard / 大戶！' },
+
+      // === 四大超商 ===
+      { name: '7-ELEVEN（7-11 / 小七）', cat: '🏪 超商', kw: '7-11 711 小七 小7 7-eleven 統一超商 超商 便利商店', cardId: 'uniopen', sceneId: 'uni', pay: 'icash Pay（滿 $199）➔ 中信 uniopen 聯名卡', rate: '7~11%', cap: 6250, alt: '🥈 未滿 $199 直接刷 uniopen（3%）／ 嗶 永豐大戶悠遊卡自動加值（3~5%）', warn: '⚠️ 重大避雷：一般信用卡直刷或 Apple Pay 在 7-11 多數回饋 0%！請固定用中信 uniopen。' },
+      { name: '全家便利商店 FamilyMart', cat: '🏪 超商', kw: '全家 familymart 超商 便利商店 霜淇淋', cardId: 'dahwo', sceneId: 'applepay', pay: '悠遊卡結帳（自動加值）➔ 永豐大戶卡（或全支付綁 Unicard）', rate: '3~5%', cap: 16000, alt: '🥈 玉山 Unicard 綁全支付／玉山 Wallet（留意百大超商認列）', warn: '⚠️ 重大避雷：全家直刷一般信用卡或 Apple Pay 多數回饋 0%！用大戶悠遊卡自動加值最穩。' },
+      { name: '萊爾富 Hi-Life', cat: '🏪 超商', kw: '萊爾富 hilife hi-life 超商 便利商店', cardId: 'ubot_gov', sceneId: 'applepay', pay: '實體卡／感應 ➔ 聯邦國民旅遊悠遊晶緻卡', rate: '5% 現折無上限', cap: null, alt: '🥈 永豐大戶卡悠遊卡自動加值（3~5%）', warn: '⭐ 獨家神技：聯邦國旅卡在萊爾富天天 5% 現金現折無上限！' },
+      { name: 'OK 超商 OKmart', cat: '🏪 超商', kw: 'ok ok超商 okmart 超商 便利商店', cardId: 'dahwo', sceneId: 'applepay', pay: '悠遊卡結帳（自動加值）➔ 永豐大戶卡', rate: '3~5%', cap: 16000, alt: '🥈 玉山 Unicard 綁 LINE Pay / 全支付（視門市支援）', warn: '超商直刷信用卡多為 0%，嗶悠遊卡賺自動加值回饋最穩。' },
+
+      // === 咖啡與日常餐飲 ===
+      { name: '星巴克 Starbucks', cat: '☕ 咖啡餐飲', kw: '星巴克 starbucks 咖啡 統一', cardId: 'uniopen', sceneId: 'uni', pay: 'icash Pay（滿 $199）➔ 中信 uniopen 聯名卡', rate: '7~11%', cap: 6250, alt: '🥈 永豐 SPORT（Apple Pay 5%）／ 玉山 Unicard（3.5~4.5%）', warn: '星巴克屬統一集團！買兩杯滿 $199 用 icash Pay 綁 uniopen 最賺。' },
+      { name: '路易莎 Louisa / cama / 85度C', cat: '☕ 咖啡餐飲', kw: '路易莎 louisa cama 85度c 85 多那之 咖啡 麵包 早餐', cardId: 'sport', sceneId: 'applepay', pay: 'Apple Pay 感應 ➔ 永豐 SPORT 卡', rate: '5%→4%', cap: 10000, alt: '🥈 只收 LINE Pay 時用：玉山 Unicard（3.5~4.5%）或 永豐大戶（3.5~5%）', warn: '有感應機一律先嗶 SPORT Apple Pay 拿 5%！' },
+      { name: '八方雲集 / 爭鮮 / 壽司郎 / 藏壽司', cat: '☕ 咖啡餐飲', kw: '八方雲集 鍋貼 爭鮮 壽司郎 藏壽司 壽司 餐廳 吃飯 餐飲', cardId: 'sport', sceneId: 'applepay', pay: 'Apple Pay 感應 ➔ 永豐 SPORT 卡', rate: '5%→4%', cap: 10000, alt: '🥈 永豐大戶（3.5~5%）／ 玉山 Unicard（LINE Pay 或百大餐飲 3.5~4.5%）', warn: '八方雲集多支援 LINE Pay（刷 Unicard），壽司連鎖支援 Apple Pay（刷 SPORT 5%）。' },
+      { name: '王品集團 / 海底撈 / 鼎泰豐 / 瓦城', cat: '☕ 咖啡餐飲', kw: '王品 西堤 陶板屋 石二鍋 和牛涮 海底撈 鼎泰豐 瓦城 聚餐 餐廳 餐飲 火鍋 燒肉', cardId: 'sport', sceneId: 'applepay', pay: 'Apple Pay 感應 ➔ 永豐 SPORT 卡（前 $5,000）', rate: '5%→4%', cap: 10000, alt: '🥈 大額聚餐刷：永豐大戶（3.5~5%）／ 玉山 Unicard（百大餐飲 3.5~4.5%）', warn: '聚餐金額超過 $5,000 可拆單或改刷永豐大戶 / Unicard。' },
+
+      // === 超市量販 ===
+      { name: '全聯福利中心 PX Mart', cat: '🛒 超市量販', kw: '全聯 pxmart pxpay 全支付 超市 買菜', cardId: 'unicard', sceneId: 'linepay', pay: '全支付 App ➔ 綁定 玉山 Unicard', rate: '3~4.5%', cap: 40000, alt: '🥈 嗶 永豐大戶悠遊卡自動加值（3~5%）', warn: '⚠️ 重大避雷：全聯直刷信用卡幾乎 0%！2027 全支付仍在 Unicard 百大名單內，必綁全支付！' },
+      { name: '家樂福 Carrefour / 愛買 / 大潤發', cat: '🛒 超市量販', kw: '家樂福 carrefour 愛買 大潤發 大全聯 量販 超市 賣場', cardId: 'sport', sceneId: 'applepay', pay: 'Apple Pay 感應 ➔ 永豐 SPORT 卡', rate: '5%→4%', cap: 10000, alt: '🥈 永豐大戶（3.5~5%）／ 玉山 Unicard（家樂福百大 3.5~4.5%）', warn: '家樂福直刷或 Apple Pay 皆認列一般消費，前 $5,000 用 SPORT 5% 最香！' },
+      { name: '美廉社', cat: '🛒 超市量販', kw: '美廉社 超市 雜貨', cardId: 'sport', sceneId: 'applepay', pay: 'Apple Pay ➔ 永豐 SPORT 卡（或 玉山 Unicard 3.5~4.5%）', rate: '5% / 3.5~4.5%', cap: 10000, alt: '🥈 2027 上半年 玉山 Unicard 新納入美廉社進百大名單！', warn: '不確定收 Apple Pay 與否時，刷 Unicard 或綁 LINE Pay 穩拿 3.5~4.5%。' },
+      { name: 'Costco 好市多（賣場／線上／加油）', cat: '🛒 超市量販', kw: 'costco 好市多 賣場 量販 超市 加油', cardId: 'costco', sceneId: 'costco', pay: '實體卡 / Costco Pay ➔ 富邦 Costco 聯名卡', rate: '賣場2% / 線上加油3%', cap: null, alt: '無替代卡（台灣 Costco 賣場獨家僅收富邦 Costco 聯名卡）', warn: '好多金記得每年 1~2 月折抵，3 月底會歸零。' },
+
+      // === 藥妝與生活百貨 ===
+      { name: '康是美 COSMED', cat: '💄 藥妝生活', kw: '康是美 cosmed 藥妝 統一 美妝', cardId: 'uniopen', sceneId: 'uni', pay: 'icash Pay（滿 $199）➔ 中信 uniopen 聯名卡', rate: '7~11%', cap: 6250, alt: '🥈 永豐 SPORT（Apple Pay 5%）／ 永豐大戶（3.5~5%）', warn: '統一集團主力通路！滿 $199 用 icash Pay 綁 uniopen 最高 11%。' },
+      { name: '屈臣氏 Watsons', cat: '💄 藥妝生活', kw: '屈臣氏 watsons 小屈 藥妝 美妝', cardId: 'sport', sceneId: 'applepay', pay: 'Apple Pay 感應 ➔ 永豐 SPORT 卡', rate: '5%→4%', cap: 10000, alt: '🥈 永豐大戶（3.5~5%）／ 玉山 Unicard 改綁 LINE Pay 繞路（3.5~4.5%）', warn: '⚠️ 2027 新雷區：玉山 Unicard 已將屈臣氏移出百大！請改用 SPORT Apple Pay 或 Unicard 綁 LINE Pay。' },
+      { name: '寶雅 POYA / 日藥本舖 / 松本清', cat: '💄 藥妝生活', kw: '寶雅 poya 日藥本舖 松本清 唐吉訶德 donki 藥妝 生活百貨', cardId: 'sport', sceneId: 'applepay', pay: 'Apple Pay 感應 ➔ 永豐 SPORT 卡', rate: '5%→4%', cap: 10000, alt: '🥈 永豐大戶（3.5~5%）／ 玉山 Unicard（LINE Pay / 百大 3.5~4.5%）', warn: '寶雅支援 Apple Pay 與 LINE Pay，優先用 SPORT 拿 5%。' },
+      { name: '小北百貨 / 光南 / 大創 DAISO', cat: '💄 藥妝生活', kw: '小北 小北百貨 光南 大創 daiso 五金 生活百貨', cardId: 'sport', sceneId: 'applepay', pay: 'Apple Pay 感應 ➔ 永豐 SPORT 卡', rate: '5%→4%', cap: 10000, alt: '🥈 只收 LINE Pay 用 玉山 Unicard（3.5~4.5%）／ 永豐大戶（3.5~5%）', warn: '小北百貨支援 Apple Pay 與 LINE Pay。' },
+      { name: 'UNIQLO / GU / 無印良品 MUJI / NET', cat: '💄 藥妝生活', kw: 'uniqlo gu 無印良品 muji net zara h&m 衣服 服飾 百貨', cardId: 'sport', sceneId: 'applepay', pay: 'Apple Pay 感應 ➔ 永豐 SPORT 卡', rate: '5%→4%', cap: 10000, alt: '🥈 超過 $5,000 換 永豐大戶（3.5~5%）／ 玉山 Unicard（百大 3.5~4.5%）', warn: '買多件衣服超過 $5,000 記得換卡接力！' },
+      { name: 'IKEA / 特力屋 / 迪卡儂', cat: '💄 藥妝生活', kw: 'ikea 宜家 特力屋 迪卡儂 家具 運動 居家', cardId: 'sport', sceneId: 'applepay', pay: 'Apple Pay 感應 ➔ 永豐 SPORT 卡（指定運動/一般皆 5%）', rate: '5%→4%', cap: 10000, alt: '🥈 買大件家具刷 永豐大戶（3.5~5%）或 玉山 Unicard（額度高）', warn: '迪卡儂屬運動用品店，刷 SPORT 卡即使實體卡也享指定通路加碼！' },
+      { name: '大江購物中心（中壢）', cat: '💄 藥妝生活', kw: '大江 大江購物中心 中壢 百貨 sbc 星橋影城', cardId: 'sport', sceneId: 'applepay', pay: '高回饋用 永豐 SPORT（Apple Pay 5%）／ 館內折扣分期用 玉山大江聯名卡', rate: '5% 或 館內優惠', cap: 10000, alt: '🥈 大額刷 玉山 Unicard（3.5~4.5%）或 永豐大戶（3.5~5%）', warn: '大江聯名卡僅在需要館內餐飲折扣、影城或 24 期 0 利率時使用（館外僅 0.2%）。' },
+
+      // === 3C / 影城 / 動漫 ===
+      { name: '三創生活 / NOVA / POPMART / 野獸國', cat: '🎮 3C動漫影城', kw: '三創 nova popmart 泡泡瑪特 野獸國 animate 羅技 logitech 3c 動漫 玩具', cardId: 'dbs_aov', sceneId: 'applepay', pay: '實體卡 / Apple Pay ➔ 星展傳說對決卡', rate: '10%', cap: 5555, alt: '🥈 超過 $5,555 換 永豐 SPORT（Apple Pay 5%）／ 玉山 Unicard', warn: '全在星展傳說對決 43 家精選 10% 名單內！' },
+      { name: '威秀影城 / 秀泰影城 / 國賓影城 / 好樂迪', cat: '🎮 3C動漫影城', kw: '威秀 秀泰 國賓 電影 電影院 影城 好樂迪 ktv 唱歌', cardId: 'dbs_aov', sceneId: 'applepay', pay: '威秀：星展傳說對決（平日6折起）／ 秀泰＆好樂迪：玉山 Unicard（3.5~4.5%）', rate: '6折起 / 4.5%', cap: 5555, alt: '🥈 國賓影城用 聯邦國旅卡（65折起）；現場買票感應 永豐 SPORT（5%）', warn: '2027 上半年秀泰影城與好樂迪 KTV 新納入玉山 Unicard 百大名單！' },
+
+      // === 外送 / 電商 / 串流 / 交通 / 電信 ===
+      { name: 'Uber Eats / foodpanda 外送', cat: '🛵 外送網購', kw: 'uber eats ubereats foodpanda 熊貓 外送 叫外送', cardId: 'dbs_aov', sceneId: 'foodpanda', pay: 'App 內綁卡 ➔ 星展傳說對決卡', rate: '10%', cap: 5555, alt: '🥈 foodpanda 滿 $288 接力 中信 foodpanda 卡（5%）；Uber Eats 接力 永豐大戶/Unicard', warn: '雙外送平台刷傳說對決都享 10% 現金積點，比聯名卡高一倍！' },
+      { name: '蝦皮購物 Shopee / 淘寶 Taobao', cat: '🛵 外送網購', kw: '蝦皮 shopee 淘寶 taobao 網購 網拍', cardId: 'dbs_aov', sceneId: 'shopee', pay: '線上刷卡 ➔ 星展傳說對決卡（前 $5,555）', rate: '10%', cap: 5555, alt: '🥈 接力：聯邦 LINE Bank 卡（4%，刷 $10,000）／ 永豐大戶 Plus（5%）／ 玉山 Unicard', warn: '超過 $5,555 立刻換 LINE Bank 卡或大戶/Unicard！' },
+      { name: 'momo / PChome / 酷澎 Coupang', cat: '🛵 外送網購', kw: 'momo pchome 酷澎 coupang 網購 電商 博客來', cardId: 'linebank', sceneId: 'online', pay: '線上刷卡 ➔ 聯邦 LINE Bank 卡（或 永豐大戶 Plus 5%）', rate: '4% / 5%', cap: 10000, alt: '🥈 大額刷 玉山 Unicard（3.5~4.5%，額度高達 14 萬）／ 玉山 U Bear（3%）', warn: '聯邦 LINE Bank 月刷 $10,000 頂標；買大筆 3C 直接刷 Unicard。' },
+      { name: 'Netflix / Spotify / YouTube / Steam / App Store', cat: '🎮 3C動漫影城', kw: 'netflix disney spotify kkbox youtube premium steam app store google play chatgpt 訂閱 遊戲 串流', cardId: 'dbs_aov', sceneId: 'online', pay: '線上扣款 ➔ 星展傳說對決卡（或 玉山 U Bear 數位訂閱 10%）', rate: '10%', cap: 5555, alt: '🥈 ChatGPT 等 AI 訂閱優先綁 玉山 U Bear（數位訂閱 10%）', warn: '兩張都是 10%！把影音串流分散綁在傳說對決與 U Bear 上限更寬裕。' },
+      { name: '台灣中油（直營／自助加油）', cat: '⛽ 交通加油電信', kw: '中油 加油 油錢 中油pay 汽油', cardId: 'cpc', sceneId: 'cpc', pay: '中油 Pay（週一儲值 $3,000＋現場支付）➔ 中信中油聯名卡', rate: '最高 6.8%', cap: 10000, alt: '🥈 沒儲值直接 Apple Pay 感應：永豐 SPORT（5%）／ 永豐大戶（3.5~5%）', warn: '每週一線上儲值行動捷利卡滿 $3,000 賺 4%＋現場 2.8% ＝ 6.8%！' },
+      { name: '台灣高鐵 / Uber 搭車 / Agoda / Klook', cat: '⛽ 交通加油電信', kw: '高鐵 uber 搭車 計程車 agoda booking trip klook kkday 訂房 機票 交通 旅遊', cardId: 'ubot_m', sceneId: 'travel', pay: '線上刷卡 ➔ 聯邦 M 卡（前 $5,000，2027待公告）', rate: '6%', cap: 5000, alt: '🥈 大額買機票訂房刷 永豐大戶（3.5~5%）／ 玉山 Unicard（3.5~4.5%）', warn: '聯邦 M 卡月刷 $5,000 頂標（2027 續行方案請留意官網公告）。' },
+      { name: '中華電信（手機／光世代／MOD）', cat: '⛽ 交通加油電信', kw: '中華電信 手機費 電話費 帳單 光世代 mod 電信', cardId: 'cht', sceneId: 'cht', pay: '定期自動代扣繳 ➔ 中信中華電信聯名卡（懶人最穩）', rate: '2%', cap: 15000, alt: '🥈 願意手動繳費：全支付 App 綁玉山 Unicard（單筆滿 $500 最高 3%）', warn: '⚠️ 切勿用一般信用卡直接設中華電信代扣（回饋 0%）！' }
+    ];
+
+    function renderMerchantTags() {
+      document.getElementById('merchantHotTags').innerHTML = HOT_MERCHANT_TAGS.map(t => `
+        <button type="button" class="hot-tag ${state.merchantQuery === t.q ? 'active' : ''}" data-mq="${t.q}">${t.label}</button>
+      `).join('');
+    }
+
+    function renderMerchants() {
+      const q = state.merchantQuery.trim().toLowerCase();
+      const list = MERCHANTS.filter(m => {
+        if (!q) return true;
+        return `${m.name} ${m.cat} ${m.kw} ${m.pay} ${m.alt}`.toLowerCase().includes(q);
+      });
+
+      document.getElementById('merchantCount').textContent = q
+        ? `找到 ${list.length} 筆符合「${state.merchantQuery}」的日常商店（已自動連動本月剩餘額度）`
+        : `收錄 ${MERCHANTS.length} 組台灣高頻日常商店｜輸入店名（如 麥當勞、50嵐、7-11、全聯）1 秒查最佳付款方式`;
+
+      document.getElementById('merchantGrid').innerHTML = list.map(m => {
+        const spent = getCardSpent(m.cardId);
+        let quotaBadge = '';
+        let overMsg = '';
+        if (m.cap) {
+          const remain = Math.max(0, m.cap - spent);
+          if (remain <= 0) {
+            quotaBadge = `<span class="cap-note cap-over">🔴 本月已刷滿 ($${spent.toLocaleString()}) ➔ 請改用備援！</span>`;
+            overMsg = 'border-color:var(--red);';
+          } else if (spent / m.cap >= 0.75) {
+            quotaBadge = `<span class="cap-note cap-warn">🟡 本月剩 $${remain.toLocaleString()}</span>`;
+          } else {
+            quotaBadge = `<span class="cap-note cap-ok">🟢 剩餘 $${remain.toLocaleString()}</span>`;
+          }
+        } else {
+          quotaBadge = `<span class="cap-note cap-ok">🟢 無上限</span>`;
+        }
+
+        return `
+          <article class="merchant-card" style="${overMsg}">
+            <div class="mc-head">
+              <h3 class="mc-name">${m.name}</h3>
+              <span class="mc-cat">${m.cat}</span>
+            </div>
+            <div class="mc-best">
+              <div class="mc-best-title">🥇 最佳付款方式（最高 ${m.rate}）</div>
+              <div class="mc-best-pay">${m.pay}</div>
+            </div>
+            <div class="mc-alt">${m.alt}</div>
+            <div class="mc-warn">💡 ${m.warn}</div>
+            <div class="mc-foot">
+              ${quotaBadge}
+              <button type="button" class="pill-btn primary" style="padding:6px 11px;font-size:0.78rem;" data-mc-log="${m.cardId}" data-mc-scene="${m.sceneId}" data-mc-name="${m.name.split(' ')[0]}">＋ 記一筆 ($${state.amount.toLocaleString()})</button>
+            </div>
+          </article>
+        `;
+      }).join('') || `
+        <div class="info-card" style="grid-column:1/-1;text-align:center;">
+          <h3>找不到「${state.merchantQuery}」？直接套用 2027 萬用鐵則！</h3>
+          <p style="font-size:0.9rem;color:var(--text-muted);margin:6px 0 0;">
+            🍎 支援 <strong>Apple Pay</strong> ➔ 刷 <strong>永豐 SPORT 卡（5%→4%）</strong>，刷滿換 <strong>永豐大戶（3.5~5%）</strong><br>
+            💚 只收 <strong>LINE Pay</strong> ➔ 刷 <strong>玉山 Unicard（3.5~4.5%）</strong> 或 <strong>永豐大戶（3.5~5%）</strong><br>
+            💻 <strong>一般小眾網站</strong> ➔ 刷 <strong>玉山 U Bear（3%）</strong>；大額保底刷 <strong>玉山國旅卡（1.5% 無上限）</strong>
+          </p>
+        </div>
+      `;
+    }
+
     // === 7. 渲染函式 ===
     function renderScenarios() {
       document.getElementById('scenarioGrid').innerHTML = SCENARIOS.map(sc => `
@@ -1303,6 +1582,8 @@
     }
 
     function renderAll() {
+      renderMerchantTags();
+      renderMerchants();
       renderScenarios();
       renderRecommendations();
       renderDashboard();
@@ -1350,6 +1631,7 @@
       state.amount = v;
       document.querySelectorAll('.amt-chip').forEach(ch => ch.classList.toggle('active', Number(ch.dataset.amt) === v));
       renderRecommendations();
+      renderMerchants();
     });
 
     document.querySelectorAll('.amt-chip').forEach(btn => {
@@ -1359,6 +1641,7 @@
         amountInput.value = v;
         document.querySelectorAll('.amt-chip').forEach(ch => ch.classList.toggle('active', ch === btn));
         renderRecommendations();
+        renderMerchants();
       });
     });
 
@@ -1472,6 +1755,34 @@
       });
     });
     panels.forEach((p, i) => p.addEventListener('beforematch', () => activateTab(tabs[i])));
+
+    // Merchant search & quick log
+    const merchantInput = document.getElementById('merchantSearch');
+    merchantInput.addEventListener('input', (e) => {
+      state.merchantQuery = e.target.value;
+      renderMerchantTags();
+      renderMerchants();
+    });
+    document.getElementById('clearMerchantBtn').addEventListener('click', () => {
+      state.merchantQuery = '';
+      merchantInput.value = '';
+      renderMerchantTags();
+      renderMerchants();
+      merchantInput.focus();
+    });
+    document.getElementById('merchantHotTags').addEventListener('click', (e) => {
+      const btn = e.target.closest('.hot-tag');
+      if (!btn) return;
+      state.merchantQuery = btn.dataset.mq;
+      merchantInput.value = btn.dataset.mq;
+      renderMerchantTags();
+      renderMerchants();
+    });
+    document.getElementById('merchantGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-mc-log]');
+      if (!btn) return;
+      addTransaction(btn.dataset.mcScene, btn.dataset.mcLog, state.amount, btn.dataset.mcName, 'merchant');
+    });
 
     // Bank filter & search
     document.querySelectorAll('.bank-chip').forEach(chip => {
