@@ -358,7 +358,7 @@
 
     .cap-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
       gap: 12px;
       margin-bottom: 22px;
     }
@@ -490,7 +490,31 @@
     }
 
     /* Info Cards */
-    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; }
+    .info-card { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+    .info-card code, .quick-log-box code {
+      display: inline-block;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: break-all;
+      background: var(--surface-2);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+    .quick-log-box { min-width: 0; overflow-wrap: anywhere; }
+    .webhook-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .webhook-row input[type="url"] {
+      flex: 1 1 100%;
+      min-width: 0;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
 
     /* Merchant Quick Search */
     .merchant-hero {
@@ -544,10 +568,12 @@
     }
     .merchant-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
       gap: 12px;
     }
     .merchant-card {
+      min-width: 0;
+      overflow-wrap: anywhere;
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: var(--radius);
@@ -828,12 +854,12 @@
     <!-- Panel 5: 懶人指南 & 雲端自動同步設定 -->
     <section role="tabpanel" id="panel-guide" aria-labelledby="tab-guide" hidden="until-found">
       <div class="quick-log-box">
-        <h3>☁️ 免費 Google Sheets 雲端自動同步（選用，跨手機＆電腦即時同步）</h3>
+        <h3>☁️ 免費 Google Sheets 雲端自動同步（跨手機＆電腦即時同步）</h3>
         <p style="margin:0 0 10px;font-size:0.85rem;color:var(--text-muted);">
-          若你有依 <code>iPhone自動化記帳與額度追蹤設定指南.md</code> 部署免費 Google Apps Script，將 Web App 網址貼在下方並儲存，每次記帳就會自動雙向同步到你的 Google 試算表，並自動拉取 iPhone Apple Pay 捷徑寫入的新消費！
+          貼上你部署好的 Google Apps Script 網址並儲存，每次記帳就會雙向同步到 Google 試算表，並自動拉取 iPhone Apple Pay 捷徑寫入的新消費！
         </p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <input type="url" id="webhookUrl" placeholder="貼上 https://script.google.com/macros/s/.../exec" style="flex:1;min-width:240px;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);" />
+        <div class="webhook-row">
+          <input type="url" id="webhookUrl" placeholder="貼上 https://script.google.com/macros/s/.../exec" />
           <button type="button" class="pill-btn primary" id="saveWebhookBtn">💾 儲存網址</button>
           <button type="button" class="pill-btn" id="syncCloudBtn">🔄 立即從雲端同步</button>
         </div>
@@ -846,8 +872,20 @@
           <ul>
             <li><strong>Apple Pay 預設</strong>：<strong>永豐 SPORT 卡</strong>（運動達標前 $5,000 享 5%、$5,001~$10,000 享 4%，已絕版必留！）；超過換 <strong>永豐大戶卡</strong> 或 <strong>玉山國旅卡（1.5% 無上限）</strong>。</li>
             <li><strong>LINE Pay 預設</strong>：<strong>玉山 Unicard</strong>（任意選塞入 LINE Pay、蝦皮、momo、全支付、中油 ➔ 穩拿 3.5%）。</li>
-            <li><strong>蝦皮／外送／串流</strong>：<strong>星展傳說對決卡</strong>（月刷 $5,555 內 10%），刷滿換 <strong>聯邦 LINE Bank 卡（4%）</strong>。</li>
+            <li><strong>蝦皮／外送／速食／串流</strong>：<strong>星展傳說對決卡</strong>（月刷 $5,555 內 10%），刷滿換 <strong>聯邦 LINE Bank 卡（4%）</strong>。</li>
             <li><strong>固定自動扣</strong>：中華電信設 <strong>中信中華聯名卡（2%）</strong>；中油設 <strong>中信中油卡＋中油 Pay（週一儲值最高 6.8%）</strong>。</li>
+          </ul>
+        </article>
+
+        <article class="info-card">
+          <h3>🏪 日常超商／手搖／超市避雷口訣</h3>
+          <div class="tag-row"><span class="tag">防踩 0% 雷區</span></div>
+          <ul>
+            <li><strong>7-11／康是美／星巴克</strong>：滿 $199 用 <strong>icash Pay＋中信 uniopen（7~11%）</strong>。</li>
+            <li><strong>全家／OK</strong>：直刷多 0%，改嗶 <strong>永豐大戶悠遊卡自動加值（3~5%）</strong>。</li>
+            <li><strong>萊爾富</strong>：<strong>聯邦國旅卡</strong>天天 <strong>5% 現折無上限</strong>！</li>
+            <li><strong>全聯</strong>：必綁 <strong>全支付＋玉山 Unicard（3~4.5%）</strong>；<strong>屈臣氏</strong> 2027 已被 Unicard 移除，改刷 <strong>永豐 SPORT Apple Pay（5%）</strong>！</li>
+            <li><strong>手搖杯（50嵐／CoCo等）</strong>：收 LINE Pay 刷 <strong>Unicard</strong>，收 Apple Pay 刷 <strong>SPORT</strong>。</li>
           </ul>
         </article>
 
@@ -862,12 +900,23 @@
         </article>
 
         <article class="info-card">
+          <h3>🧊 可收抽屜／評估減卡清單</h3>
+          <div class="tag-row"><span class="tag">22張瘦身指南</span></div>
+          <ul>
+            <li><strong>永豐 DAWAY 卡</strong>：舊戶 LINE Pay 僅 2%，已被 Unicard 與大戶卡取代。</li>
+            <li><strong>中信 foodpanda 聯名卡</strong>：傳說對決卡就有 10%，比聯名卡 5% 高一倍。</li>
+            <li><strong>星展 eco 永續優選卡</strong>：與 eco 永續卡、傳說對決高度重疊。</li>
+            <li><strong>玉山大江聯名卡／Pi 拍錢包卡</strong>：除館內折扣或繳保費（1.2%）外平常可收抽屜。</li>
+          </ul>
+        </article>
+
+        <article class="info-card">
           <h3>📱 iPhone Apple Pay 全自動累計用法</h3>
           <div class="tag-row"><span class="tag">iOS 捷徑</span><span class="tag">0秒自動化</span></div>
           <ul>
-            <li><strong>Apple Pay 刷卡</strong>：在 iPhone「捷徑 ➔ 自動化 ➔ 交易」設定觸發，刷卡瞬間自動把卡片＋金額送到你的 Google 試算表，完全免手動打字！</li>
-            <li><strong>LINE Pay／網購</strong>：結帳前先打開本頁（建議加入 iPhone 主畫面），輸入金額點場景，直接按「<strong>＋ 記一筆刷這張</strong>」1 秒完成。</li>
-            <li><strong>網址一鍵入帳</strong>：支援 <code>?log=1&card=sport&amt=350&scene=applepay&note=咖啡</code> 參數，打開即自動入帳。</li>
+            <li><strong>Apple Pay 刷卡</strong>：iPhone「捷徑 ➔ 自動化 ➔ 交易」刷卡瞬間自動寫入 Google 試算表，完全免打字！</li>
+            <li><strong>LINE Pay／網購</strong>：打開本頁「🔍 商家秒查」或「🎯 場景推薦」，點「<strong>＋ 記一筆</strong>」1 秒同步雲端。</li>
+            <li><strong>網址一鍵入帳</strong>：支援網址參數 <code>?log=1&amp;card=sport&amp;amt=350&amp;scene=applepay</code> 自動入帳。</li>
           </ul>
         </article>
       </div>
