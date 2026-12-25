@@ -716,6 +716,7 @@
     <!-- 主功能分頁 -->
     <div class="tablist" role="tablist" aria-label="主要功能選單">
       <button type="button" role="tab" id="tab-merchant" aria-selected="true" tabindex="0">🔍 商家秒查</button>
+      <button type="button" role="tab" id="tab-myfreq" aria-selected="false" tabindex="-1">⭐ 我的常刷清單</button>
       <button type="button" role="tab" id="tab-rec" aria-selected="false" tabindex="-1">🎯 消費場景推薦</button>
       <button type="button" role="tab" id="tab-dash" aria-selected="false" tabindex="-1">📊 本月額度＆健檢</button>
       <button type="button" role="tab" id="tab-matrix" aria-selected="false" tabindex="-1">⚡ 八大速查表</button>
@@ -734,6 +735,15 @@
         <div id="merchantCount" style="font-size:0.78rem;color:var(--text-muted);"></div>
       </div>
       <div class="merchant-grid" id="merchantGrid"></div>
+    </section>
+
+    <!-- Panel 0.5: 我的高頻常刷清單（依近半年消費習慣量身打造，即時連動額度） -->
+    <section role="tabpanel" id="panel-myfreq" aria-labelledby="tab-myfreq" hidden="until-found">
+      <div class="rec-tip" style="margin-bottom:14px;">
+        <strong>⭐ 專屬消費習慣防呆清單（依近半年真實帳單結構整理，已完全去識別化）</strong><br>
+        這裡收錄你最常刷的 12 大日常／固定／旅遊消費項目，每張卡都會<strong>即時顯示本月已刷進度與剩餘額度</strong>，並標註過去容易漏賺的改法！
+      </div>
+      <div class="merchant-grid" id="myFreqGrid"></div>
     </section>
 
     <!-- Panel 1: 場景推薦器（自動扣除已刷額度！） -->
@@ -1445,6 +1455,182 @@
       `;
     }
 
+    // === 6.6 我的個人高頻常刷清單（依近半年帳單去識別化整理） ===
+    const MY_FREQ_LIST = [
+      {
+        title: '🛒 蝦皮網購（高頻主力）',
+        badge: '⚠️ 曾 3 個月刷爆上限',
+        badgeType: 'warn',
+        cardId: 'dbs_aov',
+        sceneId: 'shopee',
+        cap: 5555,
+        correctPay: '前 $5,555 刷「星展傳說對決 10%」➔ 刷滿立刻換「聯邦 LINE Bank 4%」',
+        auditNote: '歷史診斷：過去有 3 個月超過 $5,555（最高曾刷破萬），超額掉到 1%。現在盯緊下方進度條，紅燈立刻換卡！'
+      },
+      {
+        title: '🍔 麥當勞／外送(foodpanda・Uber Eats)／Steam',
+        badge: '🔥 重點改刷項目',
+        badgeType: 'warn',
+        cardId: 'dbs_aov',
+        sceneId: 'foodpanda',
+        cap: 5555,
+        correctPay: '月 $5,555 額度內一律刷「星展傳說對決 10% 現金積點」',
+        auditNote: '歷史診斷：過去常用 Unicard(3.5%) 刷麥當勞/Steam、用 foodpanda 聯名卡(5%) 叫外送；改刷傳說對決直接翻倍拿 10%！'
+      },
+      {
+        title: '🧋 手搖飲料（清心／CoCo／烏弄／50嵐等）',
+        badge: '✅ 習慣滿分',
+        badgeType: 'ok',
+        cardId: 'unicard',
+        sceneId: 'linepay',
+        cap: 40000,
+        correctPay: 'LINE Pay ➔ 綁定「玉山 Unicard 任意選 3.5%」（收 Apple Pay 改刷 SPORT 5%）',
+        auditNote: '歷史診斷：超高頻手搖支出已固定用 Unicard LINE Pay，表現 100 分！維持即可，切勿改綁 DAWAY（舊戶僅 2%）。'
+      },
+      {
+        title: '🏪 7-11／康是美／星巴克（統一集團高頻）',
+        badge: '✅ 習慣滿分',
+        badgeType: 'ok',
+        cardId: 'uniopen',
+        sceneId: 'uni',
+        cap: 6250,
+        correctPay: '滿 $199 用「icash Pay＋中信 uniopen（7~11%）」；未滿直刷 uniopen 3%',
+        auditNote: '歷史診斷：半年 60+ 筆高頻小額固定刷 uniopen，完美避開一般信用卡超商 0% 雷區！'
+      },
+      {
+        title: '⛽ 中油加油（每月固定支出）',
+        badge: '✅ 習慣滿分',
+        badgeType: 'ok',
+        cardId: 'cpc',
+        sceneId: 'cpc',
+        cap: 10000,
+        correctPay: '每週一「中油 Pay 線上儲值 $3,000＋現場支付」➔ 中信中油卡最高 6.8%',
+        auditNote: '歷史診斷：月均油資約 $2,500~$3,000，剛好適合每週一儲值一次 $3,000 吃滿 6.8%！沒儲值臨時要加改嗶 SPORT Apple Pay 5%。'
+      },
+      {
+        title: '💊 iHerb 海外網購／寵物醫療／日常實體感應',
+        badge: '⚠️ 留意 $5,000 門檻',
+        badgeType: 'warn',
+        cardId: 'sport',
+        sceneId: 'applepay',
+        cap: 10000,
+        correctPay: 'Apple Pay ➔「永豐 SPORT 卡」（前 $5,000 享 5%、$5,001~$10,000 享 4%）',
+        auditNote: '歷史診斷：月均刷約 $6,000 表現很棒！2027 停辦絕版必留，超過 $10,000 立刻換永豐大戶卡接力。'
+      },
+      {
+        title: '🇰🇷 韓國實體消費（Olive Young／免稅店／超商）',
+        badge: '🔥 必改！曾刷錯卡',
+        badgeType: 'warn',
+        cardId: 'uniopen',
+        sceneId: 'korea',
+        cap: 6250,
+        correctPay: '① 中信 uniopen 11%（前 $6,250）➔ ② 富邦 J 卡 6% / 永豐大戶 4.5~6% ➔ ③ 星展 5%',
+        auditNote: '歷史診斷：過去曾用 DAWAY LINE Pay（僅 2.5%）刷大筆韓國消費，單趟少賺近千元！去韓國切記改用 uniopen＋富邦 J＋大戶！'
+      },
+      {
+        title: '🇯🇵 日本旅遊（訂房／機票／實體血拚）',
+        badge: '✅ 表現優秀',
+        badgeType: 'ok',
+        cardId: 'jihe',
+        sceneId: 'japan',
+        cap: 24000,
+        correctPay: '實體前 $6,250 用 uniopen 11% ➔ Apple Pay 刷「聯邦吉鶴卡 6~9%（需登錄）」➔ 富邦 J 卡',
+        auditNote: '歷史診斷：日本訂房刷吉鶴卡表現很棒；2027 赴日前記得先登錄吉鶴 Apple Pay 2.5% 與富邦 J 卡季活動！'
+      },
+      {
+        title: '📱 中華電信帳單（每月固定代扣）',
+        badge: '✅ 懶人滿分',
+        badgeType: 'ok',
+        cardId: 'cht',
+        sceneId: 'cht',
+        cap: 15000,
+        correctPay: '定期自動代扣 ➔「中信中華電信聯名卡 2% Hami Point」（懶人最穩）',
+        auditNote: '歷史診斷：每月穩定代扣，零漏繳又穩拿 2% 直接折抵電信費；若想手動衝 3% 可用全支付綁玉山卡。'
+      },
+      {
+        title: '⚡ 台電電費／社區管理費（固定帳單）',
+        badge: '💡 可再優化',
+        badgeType: 'warn',
+        cardId: 'uni_pxpay',
+        sceneId: 'cht',
+        cap: 5000,
+        correctPay: '台電電費改用「全支付 App 綁玉山卡」滿 $500 享最高 3% 全點',
+        auditNote: '歷史診斷：過去用大戶卡直刷台電電費（多數銀行列為非一般消費 0%），改走全支付繞路繳費可多賺回回饋！'
+      },
+      {
+        title: '🛡️ 壽險／產險分期保費',
+        badge: '✅ 穩定分期',
+        badgeType: 'ok',
+        cardId: 'esun_gov',
+        sceneId: 'applepay',
+        cap: null,
+        correctPay: '現有聯邦 12 期分期維持不動；新年度一次付清保費可刷「玉山 Pi 卡 1.2%」',
+        auditNote: '歷史診斷：保費分期現金流穩定；若未來有新保單不需分期，記得改刷有保費回饋的卡（如 Pi 卡 1.2% 或補辦台新 Richart 1.3%）。'
+      },
+      {
+        title: '🛣️ eTag 自動儲值／一般大額保底',
+        badge: '✅ 穩定保底',
+        badgeType: 'ok',
+        cardId: 'esun_gov',
+        sceneId: 'applepay',
+        cap: null,
+        correctPay: '固定用「玉山國民旅遊卡 1.5% 無上限」（或萊爾富刷聯邦國旅卡 5% 現折）',
+        auditNote: '歷史診斷：eTag 與公教國旅補助刷國旅卡完全正確，1.5% 無上限當保底最省心！'
+      }
+    ];
+
+    function renderMyFreq() {
+      document.getElementById('myFreqGrid').innerHTML = MY_FREQ_LIST.map(item => {
+        const spent = getCardSpent(item.cardId);
+        const cardName = TRACKED_CARDS[item.cardId]?.name || item.cardId;
+        let progressHtml = '';
+        let borderStyle = '';
+
+        if (item.cap) {
+          const pct = Math.min(100, Math.round((spent / item.cap) * 100));
+          const remain = Math.max(0, item.cap - spent);
+          const fillCls = spent >= item.cap ? 'fill-over' : pct >= 75 ? 'fill-warn' : 'fill-ok';
+          const statusTxt = spent >= item.cap
+            ? '🔴 本月已刷滿！請立刻換接力卡'
+            : pct >= 75 ? `🟡 快滿了（剩 $${remain.toLocaleString()}）`
+            : `🟢 額度充裕（剩 $${remain.toLocaleString()}）`;
+          if (spent >= item.cap) borderStyle = 'border-color:var(--red);';
+          progressHtml = `
+            <div style="margin-top:4px;">
+              <div style="display:flex;justify-content:space-between;font-size:0.76rem;font-weight:700;">
+                <span>${cardName} 本月累計</span>
+                <span>$${spent.toLocaleString()} / $${item.cap.toLocaleString()}</span>
+              </div>
+              <div class="progress-track" style="height:8px;margin:5px 0;"><div class="progress-fill ${fillCls}" style="width:${pct}%"></div></div>
+              <div style="font-size:0.74rem;font-weight:700;color:${spent >= item.cap ? 'var(--red)' : pct >= 75 ? 'var(--amber)' : 'var(--green)'};">${statusTxt}</div>
+            </div>
+          `;
+        } else {
+          progressHtml = `<div style="font-size:0.76rem;font-weight:700;color:var(--green);">🟢 ${cardName} 本月已刷 $${spent.toLocaleString()}（無上限）</div>`;
+        }
+
+        const badgeCls = item.badgeType === 'ok' ? 'status-ok' : 'status-pending';
+        return `
+          <article class="merchant-card" style="${borderStyle}">
+            <div class="mc-head">
+              <h3 class="mc-name">${item.title}</h3>
+              <span class="status-pill ${badgeCls}">${item.badge}</span>
+            </div>
+            <div class="mc-best">
+              <div class="mc-best-title">✅ 2027 正確付款方式</div>
+              <div class="mc-best-pay">${item.correctPay}</div>
+            </div>
+            <div class="mc-alt">${item.auditNote}</div>
+            ${progressHtml}
+            <div class="mc-foot">
+              <span style="font-size:0.74rem;color:var(--text-muted);">記帳會同步更新額度</span>
+              <button type="button" class="pill-btn primary" style="padding:6px 11px;font-size:0.78rem;" data-mf-log="${item.cardId}" data-mf-scene="${item.sceneId}" data-mf-name="${item.title.replace(/^[^\s]+\s/, '')}">＋ 記一筆 ($${state.amount.toLocaleString()})</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
     // === 7. 渲染函式 ===
     function renderScenarios() {
       document.getElementById('scenarioGrid').innerHTML = SCENARIOS.map(sc => `
@@ -1633,6 +1819,7 @@
     function renderAll() {
       renderMerchantTags();
       renderMerchants();
+      renderMyFreq();
       renderScenarios();
       renderRecommendations();
       renderDashboard();
@@ -1681,6 +1868,7 @@
       document.querySelectorAll('.amt-chip').forEach(ch => ch.classList.toggle('active', Number(ch.dataset.amt) === v));
       renderRecommendations();
       renderMerchants();
+      renderMyFreq();
     });
 
     document.querySelectorAll('.amt-chip').forEach(btn => {
@@ -1691,6 +1879,7 @@
         document.querySelectorAll('.amt-chip').forEach(ch => ch.classList.toggle('active', ch === btn));
         renderRecommendations();
         renderMerchants();
+        renderMyFreq();
       });
     });
 
@@ -1831,6 +2020,11 @@
       const btn = e.target.closest('[data-mc-log]');
       if (!btn) return;
       addTransaction(btn.dataset.mcScene, btn.dataset.mcLog, state.amount, btn.dataset.mcName, 'merchant');
+    });
+    document.getElementById('myFreqGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-mf-log]');
+      if (!btn) return;
+      addTransaction(btn.dataset.mfScene, btn.dataset.mfLog, state.amount, btn.dataset.mfName, 'myfreq');
     });
 
     // Bank filter & search
