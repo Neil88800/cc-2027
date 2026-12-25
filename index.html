@@ -665,6 +665,7 @@
       </div>
       <div class="header-actions">
         <input type="month" id="monthPicker" class="month-picker" aria-label="選擇檢視月份" />
+        <button type="button" class="pill-btn" id="headerSyncBtn" aria-label="立即從雲端同步">🔄 <span id="syncBtnLabel">同步</span></button>
         <button type="button" class="pill-btn" id="themeToggle" aria-label="切換深淺主題">🌓 <span id="themeLabel">深淺</span></button>
       </div>
     </header>
@@ -966,7 +967,12 @@
       bankFilter: 'all',
       search: '',
       merchantQuery: '',
-      txList: loadJSON(STORAGE_KEY_TX, [])
+      txList: loadJSON(STORAGE_KEY_TX, []).filter(t => t && Number(t.amount) > 0).map(t => ({
+        ...t,
+        amount: Number(t.amount) || 0,
+        reward: Number(t.reward) || 0,
+        bestReward: Number(t.bestReward) || 0
+      }))
     };
 
     function savePrefs() {
@@ -1837,6 +1843,7 @@
     document.getElementById('monthPicker').addEventListener('change', (e) => {
       state.month = e.target.value || getCurrentYM();
       renderAll();
+      if (localStorage.getItem(STORAGE_KEY_WEBHOOK)) syncFromCloud(true);
     });
 
     document.getElementById('scenarioGrid').addEventListener('click', (e) => {
@@ -1941,37 +1948,75 @@
       reader.readAsText(file);
     });
 
-    // Cloud Webhook Sync
-    document.getElementById('saveWebhookBtn').addEventListener('click', () => {
-      const url = document.getElementById('webhookUrl').value.trim();
-      localStorage.setItem(STORAGE_KEY_WEBHOOK, url);
-      showToast(url ? '✅ 已儲存雲端同步網址' : '已清除雲端同步網址');
-    });
-
-    document.getElementById('syncCloudBtn').addEventListener('click', async () => {
-      const url = localStorage.getItem(STORAGE_KEY_WEBHOOK);
-      if (!url) { showToast('⚠️ 請先貼上並儲存 Google Apps Script 網址'); return; }
+    // Cloud Webhook Sync（含 null 防呆＋自動刷新）
+    async function syncFromCloud(silent = false) {
+      const url = (localStorage.getItem(STORAGE_KEY_WEBHOOK) || '').trim();
+      const labelEl = document.getElementById('syncBtnLabel');
+      if (!url) {
+        if (!silent) showToast('⚠️ 請先至「懶人指南＆雲端同步」貼上並儲存 Apps Script 網址');
+        return;
+      }
       try {
-        showToast('🔄 正在同步雲端試算表...');
-        const resp = await fetch(`${url}?month=${encodeURIComponent(state.month)}`);
+        if (labelEl) labelEl.textContent = '同步中...';
+        if (!silent) showToast('🔄 正在同步雲端試算表...');
+        const sep = url.includes('?') ? '&' : '?';
+        const resp = await fetch(`${url}${sep}month=${encodeURIComponent(state.month)}&_t=${Date.now()}`);
         const rows = await resp.json();
         if (Array.isArray(rows)) {
+          const validCloud = rows
+            .filter(r => r && r.id && Number(r.amount) > 0)
+            .map(r => ({
+              id: String(r.id),
+              date: String(r.date || ''),
+              month: String(r.month || state.month),
+              sceneId: String(r.sceneId || 'applepay'),
+              cardId: String(r.cardId || 'esun_gov'),
+              amount: Number(r.amount) || 0,
+              reward: Number(r.reward) || 0,
+              bestCardId: String(r.bestCardId || r.cardId || 'esun_gov'),
+              bestReward: Number(r.bestReward) || 0,
+              isOptimal: r.isOptimal === true || r.isOptimal === 'TRUE',
+              note: String(r.note || '')
+            }));
+
           const existingIds = new Set(state.txList.map(t => t.id));
           let added = 0;
-          rows.forEach(r => {
-            if (r.id && !existingIds.has(r.id)) {
+          validCloud.forEach(r => {
+            if (!existingIds.has(r.id)) {
               state.txList.unshift(r);
               added++;
             }
           });
+          // 依日期與 ID 新到舊排序
+          state.txList.sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.id).localeCompare(String(a.id)));
           saveTx();
           renderAll();
-          showToast(`✅ 同步完成！新增 ${added} 筆雲端消費紀錄`);
+          if (labelEl) labelEl.textContent = `已同步(${getMonthTx().length})`;
+          if (!silent || added > 0) {
+            showToast(added > 0 ? `✅ 同步完成！已拉入 ${added} 筆新消費` : `✅ 雲端已是最新（本月共 ${getMonthTx().length} 筆）`);
+          }
         }
-      } catch {
-        showToast('⚠️ 同步失敗，請確認 Apps Script 權限已設為「所有人」');
+      } catch (err) {
+        console.error('Sync error:', err);
+        if (labelEl) labelEl.textContent = '同步失敗';
+        if (!silent) showToast('⚠️ 同步失敗，請確認 Apps Script 部署權限已設為「所有人」');
+      }
+    }
+
+    document.getElementById('saveWebhookBtn').addEventListener('click', () => {
+      const url = document.getElementById('webhookUrl').value.trim();
+      localStorage.setItem(STORAGE_KEY_WEBHOOK, url);
+      if (url) {
+        showToast('✅ 已儲存網址，立即為你同步雲端資料...');
+        syncFromCloud(false);
+      } else {
+        document.getElementById('syncBtnLabel').textContent = '同步';
+        showToast('已清除雲端同步網址');
       }
     });
+
+    document.getElementById('syncCloudBtn').addEventListener('click', () => syncFromCloud(false));
+    document.getElementById('headerSyncBtn').addEventListener('click', () => syncFromCloud(false));
 
     // Tabs switching
     const tabs = [...document.querySelectorAll('[role="tab"]')];
@@ -2076,6 +2121,9 @@
     renderMatrix();
     renderAll();
     handleUrlAutoLog();
+    if (localStorage.getItem(STORAGE_KEY_WEBHOOK)) {
+      syncFromCloud(true);
+    }
   </script>
 </body>
 </html>
